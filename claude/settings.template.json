@@ -1,0 +1,16 @@
+{
+  "//": "Claude Code settings template. Copy to .claude/settings.json (project) or merge into ~/.claude/settings.json (user-global). Mirrors opencode/plugins/env-protection.ts — blocks Read/Edit/Write on .env files.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r 'if (.tool_input.file_path // \"\") | test(\"(^|/)\\\\.env(\\\\.|$)\") then {hookEventName:\"PreToolUse\",hookSpecificOutput:{permissionDecision:\"deny\",permissionDecisionReason:\"Blocked by env-protection: do not access .env files\"}} else {hookEventName:\"PreToolUse\",hookSpecificOutput:{permissionDecision:\"allow\"}} end'"
+          }
+        ]
+      }
+    ]
+  }
+}
